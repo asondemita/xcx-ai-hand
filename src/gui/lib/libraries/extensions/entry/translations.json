@@ -1,0 +1,14 @@
+{
+  "en": {
+    "aiHand.entry.name": "AI Camera Hand",
+    "aiHand.entry.description": "Find hands (fingertips, and shapes like rock, scissors and paper) with the camera. Uses MediaPipe."
+  },
+  "ja": {
+    "aiHand.entry.name": "AIカメラ（手）",
+    "aiHand.entry.description": "カメラで手（指先の場所や、グー・チョキ・パーなどの形）を見つけます。MediaPipe を使っています。"
+  },
+  "ja-Hira": {
+    "aiHand.entry.name": "AIカメラ（て）",
+    "aiHand.entry.description": "カメラで て（ゆびさきのばしょや、グー・チョキ・パー などのかたち）をみつけます。MediaPipe をつかっています。"
+  }
+}
