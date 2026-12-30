@@ -19,7 +19,7 @@ var translations$1 = {
 }
 };
 
-var version$1 = "0.1.2";
+var version$1 = "0.1.3";
 
 /**
  * This is an extension for Xcratch.
@@ -759,6 +759,7 @@ var en = {
 	"aiHand.setLandmarksVisible": "[MODE] detected points",
 	"aiHand.isFound": "hand found ?",
 	"aiHand.handPosition": "hand [PART] [AXIS]",
+	"aiHand.whenGesture": "when hand is [GESTURE]",
 	"aiHand.isGesture": "hand is [GESTURE] ?",
 	"aiHand.videoState.on": "on",
 	"aiHand.videoState.off": "off",
@@ -784,12 +785,13 @@ var ja = {
 	"aiHand.name": "AIカメラ（手）",
 	"aiHand.videoToggle": "ビデオを [VIDEO_STATE] にする",
 	"aiHand.setVideoTransparency": "ビデオの透明度を [TRANSPARENCY] にする",
-	"aiHand.startDetection": "手の検出を始める",
-	"aiHand.stopDetection": "手の検出を止める",
-	"aiHand.setLandmarksVisible": "検出した点を [MODE]",
+	"aiHand.startDetection": "手をみつけはじめる",
+	"aiHand.stopDetection": "手をみつけるのをやめる",
+	"aiHand.setLandmarksVisible": "みつけた点を [MODE]",
 	"aiHand.isFound": "手がみつかった",
 	"aiHand.handPosition": "手の [PART] の [AXIS]",
-	"aiHand.isGesture": "手が [GESTURE]",
+	"aiHand.whenGesture": "手の形が [GESTURE] のとき",
+	"aiHand.isGesture": "手の形が [GESTURE]",
 	"aiHand.videoState.on": "入",
 	"aiHand.videoState.off": "切",
 	"aiHand.videoState.onFlipped": "左右反転",
@@ -822,7 +824,8 @@ var translations = {
 	"aiHand.setLandmarksVisible": "みつけたてんを [MODE]",
 	"aiHand.isFound": "てが みつかった",
 	"aiHand.handPosition": "ての [PART] の [AXIS]",
-	"aiHand.isGesture": "てが [GESTURE]",
+	"aiHand.whenGesture": "てのかたちが [GESTURE] のとき",
+	"aiHand.isGesture": "てのかたちが [GESTURE]",
 	"aiHand.videoState.on": "いり",
 	"aiHand.videoState.off": "きり",
 	"aiHand.videoState.onFlipped": "さゆうはんてん",
@@ -1047,6 +1050,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
    * @param {Runtime} runtime - the Scratch 3.0 runtime.
    */
   function ExtensionBlocks(runtime) {
+    var _this = this;
     _classCallCheck(this, ExtensionBlocks);
     /**
      * The Scratch 3.0 runtime.
@@ -1082,6 +1086,16 @@ var ExtensionBlocks = /*#__PURE__*/function () {
     this._overlayCtx = null;
     this._overlaySkinId = null;
     this._overlayDrawableId = null;
+
+    // The red stop button stops the detection too, the same way as the
+    // stop block: the video stays on and the loaded model is kept.
+    // (The green flag stops everything first; the start block that
+    // follows turns the detection on again.)
+    if (typeof runtime.on === 'function') {
+      runtime.on('PROJECT_STOP_ALL', function () {
+        return _this.stopDetection();
+      });
+    }
   }
 
   /**
@@ -1132,7 +1146,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiHand.startDetection',
-            default: '手の検出を始める',
+            default: '手をみつけはじめる',
             description: 'start detecting hands'
           })
         }, {
@@ -1140,7 +1154,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiHand.stopDetection',
-            default: '手の検出を止める',
+            default: '手をみつけるのをやめる',
             description: 'stop detecting hands'
           })
         }, {
@@ -1148,7 +1162,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           blockType: BlockType.COMMAND,
           text: formatMessage({
             id: 'aiHand.setLandmarksVisible',
-            default: '検出した点を [MODE]',
+            default: 'みつけた点を [MODE]',
             description: 'show or hide the detected landmarks on the stage'
           }),
           arguments: {
@@ -1189,11 +1203,26 @@ var ExtensionBlocks = /*#__PURE__*/function () {
             }
           }
         }, {
+          opcode: 'whenGesture',
+          blockType: BlockType.HAT,
+          text: formatMessage({
+            id: 'aiHand.whenGesture',
+            default: '手の形が [GESTURE] のとき',
+            description: 'runs when the hand comes to make a shape'
+          }),
+          arguments: {
+            GESTURE: {
+              type: ArgumentType.STRING,
+              menu: 'gestureMenu',
+              defaultValue: 'rock'
+            }
+          }
+        }, {
           opcode: 'isGesture',
           blockType: BlockType.BOOLEAN,
           text: formatMessage({
             id: 'aiHand.isGesture',
-            default: '手が [GESTURE]',
+            default: '手の形が [GESTURE]',
             description: 'whether the hand makes a shape'
           }),
           arguments: {
@@ -1384,10 +1413,10 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_loadFileset",
     value: function _loadFileset() {
-      var _this = this;
+      var _this2 = this;
       if (!this._filesetPromise) {
         this._filesetPromise = rh.forVisionTasks(wasmBaseURL(extensionURL)).catch(function (error) {
-          _this._filesetPromise = null;
+          _this2._filesetPromise = null;
           throw error;
         });
       }
@@ -1420,19 +1449,19 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_loadTask",
     value: function _loadTask() {
-      var _this2 = this;
+      var _this3 = this;
       if (this._task) return Promise.resolve(this._task);
       if (!this._taskPromise) {
         this._taskPromise = this._loadFileset().then(function (fileset) {
-          return _this2._createTask(fileset, 'GPU').catch(function () {
-            return _this2._createTask(fileset, 'CPU');
+          return _this3._createTask(fileset, 'GPU').catch(function () {
+            return _this3._createTask(fileset, 'CPU');
           });
         }).then(function (task) {
-          _this2._task = task;
+          _this3._task = task;
           return task;
         }).catch(function (error) {
           // Forget the failure so the block can be tried again.
-          _this2._taskPromise = null;
+          _this3._taskPromise = null;
           // eslint-disable-next-line no-console
           console.error('AI Camera Hand: failed to load the detector', error);
           return null;
@@ -1449,12 +1478,12 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "startDetection",
     value: function startDetection() {
-      var _this3 = this;
+      var _this4 = this;
       this._enabled = true;
       // Detection needs the camera, so turn it on when it is off.
       var video = this._videoElement() ? Promise.resolve() : this._enableVideo(!this._isMirrored());
       return Promise.all([video, this._loadTask()]).then(function () {
-        _this3._scheduleLoop();
+        _this4._scheduleLoop();
       });
     }
   }, {
@@ -1477,15 +1506,15 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_scheduleLoop",
     value: function _scheduleLoop() {
-      var _this4 = this;
+      var _this5 = this;
       if (this._loopScheduled) return;
       if (!this._enabled) return;
       if (typeof requestAnimationFrame !== 'function') return;
       this._loopScheduled = true;
       requestAnimationFrame(function () {
-        _this4._loopScheduled = false;
-        _this4._detectFrame();
-        _this4._scheduleLoop();
+        _this5._loopScheduled = false;
+        _this5._detectFrame();
+        _this5._scheduleLoop();
       });
     }
 
@@ -1587,6 +1616,18 @@ var ExtensionBlocks = /*#__PURE__*/function () {
     }
 
     /**
+     * Hat block. The runtime starts its script when the answer turns from
+     * false to true (hats of extensions are edge-activated by default).
+     * @param {object} args - the block arguments.
+     * @returns {boolean} - whether the hand makes the chosen shape now.
+     */
+  }, {
+    key: "whenGesture",
+    value: function whenGesture(args) {
+      return this.isGesture(args);
+    }
+
+    /**
      * @param {object} args - the block arguments.
      * @returns {boolean} - whether the hand makes the chosen shape now.
      */
@@ -1637,7 +1678,7 @@ var ExtensionBlocks = /*#__PURE__*/function () {
   }, {
     key: "_drawOverlay",
     value: function _drawOverlay() {
-      var _this5 = this;
+      var _this6 = this;
       // Nothing to draw or to clear before the overlay is needed.
       if (this._overlaySkinId === null && (!this._landmarksVisible || this._detections.length === 0)) return;
       if (!this._ensureOverlay()) return;
@@ -1652,8 +1693,8 @@ var ExtensionBlocks = /*#__PURE__*/function () {
           };
         };
         this._detections.forEach(function (hand) {
-          _this5._drawLines(ctx, hand.landmarks, vc.HAND_CONNECTIONS, OVERLAY_COLOR, 4, point);
-          _this5._drawDots(ctx, hand.landmarks, OVERLAY_COLOR, 5, point);
+          _this6._drawLines(ctx, hand.landmarks, vc.HAND_CONNECTIONS, OVERLAY_COLOR, 4, point);
+          _this6._drawDots(ctx, hand.landmarks, OVERLAY_COLOR, 5, point);
         });
       }
       this.runtime.renderer.updateBitmapSkin(this._overlaySkinId, this._overlayCanvas, OVERLAY_SCALE);
