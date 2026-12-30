@@ -73,6 +73,7 @@ describe("blockClass", () => {
             "isFound",
             "---",
             "handPosition",
+            "whenGesture",
             "isGesture"
         ]);
         expect(Object.keys(info.menus).sort()).toEqual(
@@ -154,8 +155,8 @@ describe("blockClass", () => {
         const collector = new blockClass(runtime);
         const info = collector.getInfo();
         Object.values(info.menus).forEach(menu => collector[menu.items]());
-        // 1 name + 8 blocks + 3 video states + 2 show/hide + 2 axes + 6 parts + 6 shapes
-        expect(ids.size).toBe(28);
+        // 1 name + 9 blocks + 3 video states + 2 show/hide + 2 axes + 6 parts + 6 shapes
+        expect(ids.size).toBe(29);
         ids.forEach(id => expect(id).toMatch(/^aiHand\./));
         ["en", "ja", "ja-Hira"].forEach(locale => {
             ids.forEach(id => {
@@ -308,6 +309,127 @@ describe("blockClass", () => {
         expect(block.isGesture({})).toBe(false);
         block.stopDetection();
         expect(block.isGesture({ GESTURE: "rock" })).toBe(false);
+    });
+
+    test("the block texts do not say \"detect\" in Japanese", () => {
+        const info = new blockClass(makeRuntime()).getInfo();
+        const text = opcode => info.blocks.find(item => item.opcode === opcode).text;
+        expect(text("startDetection")).toBe("手をみつけはじめる");
+        expect(text("stopDetection")).toBe("手をみつけるのをやめる");
+        expect(text("setLandmarksVisible")).toBe("みつけた点を [MODE]");
+        expect(text("isFound")).toBe("手がみつかった");
+        expect(text("whenGesture")).toBe("手の形が [GESTURE] のとき");
+        expect(text("isGesture")).toBe("手の形が [GESTURE]");
+        // the defaults in the code are the Japanese translations
+        info.blocks.filter(item => typeof item === "object").forEach(item => {
+            expect(translations.ja[`aiHand.${item.opcode}`]).toBe(item.text);
+        });
+        ["ja", "ja-Hira"].forEach(locale => {
+            Object.values(translations[locale]).forEach(message => {
+                expect(message).not.toMatch(/検出|けんしゅつ/);
+            });
+        });
+        expect(translations["ja-Hira"]["aiHand.startDetection"]).toBe("てを みつけはじめる");
+        expect(translations["ja-Hira"]["aiHand.stopDetection"]).toBe("てを みつけるのをやめる");
+        expect(translations["ja-Hira"]["aiHand.setLandmarksVisible"]).toBe("みつけたてんを [MODE]");
+        expect(translations["ja-Hira"]["aiHand.isFound"]).toBe("てが みつかった");
+        expect(translations["ja-Hira"]["aiHand.whenGesture"]).toBe("てのかたちが [GESTURE] のとき");
+        expect(translations["ja-Hira"]["aiHand.isGesture"]).toBe("てのかたちが [GESTURE]");
+        expect(translations.en["aiHand.whenGesture"]).toBe("when hand is [GESTURE]");
+        expect(translations.en["aiHand.isGesture"]).toBe("hand is [GESTURE] ?");
+    });
+
+    test("the hat is true only while the hand makes the chosen shape", () => {
+        const block = new blockClass(makeRuntime());
+        const info = block.getInfo();
+        const hat = info.blocks.find(item => item.opcode === "whenGesture");
+        const bool = info.blocks.find(item => item.opcode === "isGesture");
+        expect(hat.blockType).toBe("hat");
+        // left to the runtime: an extension hat without this key is edge-activated
+        expect(hat).not.toHaveProperty("isEdgeActivated");
+        // the same menu and default as the boolean block
+        expect(hat.arguments).toEqual(bool.arguments);
+        expect(hat.arguments.GESTURE.defaultValue).toBe("rock");
+        // the hat comes first in its group
+        const opcodes = info.blocks.map(item => item.opcode);
+        expect(opcodes.indexOf("whenGesture")).toBe(opcodes.indexOf("isGesture") - 1);
+
+        expect(block.whenGesture({ GESTURE: "rock" })).toBe(false);
+        block._setResult({ landmarks: [hand(0.5, 0.5)], gestures: [gesture("Open_Palm")] });
+        expect(block.whenGesture({ GESTURE: "rock" })).toBe(false);
+        expect(block.whenGesture({ GESTURE: "paper" })).toBe(true);
+        block._setResult({ landmarks: [hand(0.5, 0.5)], gestures: [gesture("Closed_Fist")] });
+        expect(block.whenGesture({ GESTURE: "rock" })).toBe(true);
+        expect(block.whenGesture({ GESTURE: "paper" })).toBe(false);
+        // no hand, or the detection stopped: false, so the next time is an edge again
+        block.stopDetection();
+        expect(block.whenGesture({ GESTURE: "rock" })).toBe(false);
+    });
+
+    test("the red stop button stops the detection and leaves the video as it is", async () => {
+        const { runtime, calls } = makeDrawingRuntime();
+        const handlers = {};
+        runtime.on = jest.fn((name, handler) => { handlers[name] = handler; });
+        runtime.ioDevices.video.enableVideo = jest.fn(() => Promise.resolve());
+        runtime.ioDevices.video.disableVideo = jest.fn();
+        runtime.ioDevices.video.provider = { video: {} };
+        const block = new blockClass(runtime);
+        expect(runtime.on).toHaveBeenCalledWith("PROJECT_STOP_ALL", expect.any(Function));
+        const task = {};
+        block._loadTask = jest.fn(() => {
+            block._task = task;
+            return Promise.resolve(task);
+        });
+        await block.startDetection();
+        block._setResult({ landmarks: [hand(0.5, 0.5)] });
+        block._drawOverlay();
+        calls.arc = 0;
+
+        handlers.PROJECT_STOP_ALL();
+        expect(block._enabled).toBe(false);
+        expect(block.isFound()).toBe(false);
+        expect(calls.arc).toBe(0);
+        // the video is not touched and the model is kept
+        expect(runtime.ioDevices.video.disableVideo).not.toHaveBeenCalled();
+        expect(runtime.ioDevices.video.enableVideo).not.toHaveBeenCalled();
+        expect(runtime.ioDevices.video.mirror).toBe(false);
+        expect(block._task).toBe(task);
+        expect(block._landmarksVisible).toBe(true);
+
+        // green flag: stop all first, then the start block
+        handlers.PROJECT_STOP_ALL();
+        await block.startDetection();
+        expect(block._enabled).toBe(true);
+    });
+
+    test("a stop while the model is loading keeps the detection off until it is started again", async () => {
+        const runtime = makeRuntime();
+        const handlers = {};
+        runtime.on = (name, handler) => { handlers[name] = handler; };
+        runtime.ioDevices.video.provider = { video: {} };
+        const block = new blockClass(runtime);
+        let finish;
+        const loading = new Promise(resolve => { finish = resolve; });
+        block._loadTask = jest.fn(() => loading);
+        const frames = [];
+        global.requestAnimationFrame = callback => { frames.push(callback); };
+        try {
+            const first = block.startDetection();
+            handlers.PROJECT_STOP_ALL();
+            finish({});
+            await first;
+            expect(block._enabled).toBe(false);
+            expect(frames).toHaveLength(0);
+            await block.startDetection();
+            expect(block._enabled).toBe(true);
+            expect(frames).toHaveLength(1);
+        } finally {
+            delete global.requestAnimationFrame;
+        }
+    });
+
+    test("a runtime without events does not break the extension", () => {
+        expect(() => new blockClass({ formatMessage: msg => msg.default })).not.toThrow();
     });
 
     test("the detected points are shown from the start", () => {

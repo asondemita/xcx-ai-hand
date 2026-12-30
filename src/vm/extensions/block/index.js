@@ -263,6 +263,14 @@ class ExtensionBlocks {
         this._overlayCtx = null;
         this._overlaySkinId = null;
         this._overlayDrawableId = null;
+
+        // The red stop button stops the detection too, the same way as the
+        // stop block: the video stays on and the loaded model is kept.
+        // (The green flag stops everything first; the start block that
+        // follows turns the detection on again.)
+        if (typeof runtime.on === 'function') {
+            runtime.on('PROJECT_STOP_ALL', () => this.stopDetection());
+        }
     }
 
     /**
@@ -312,7 +320,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiHand.startDetection',
-                        default: '手の検出を始める',
+                        default: '手をみつけはじめる',
                         description: 'start detecting hands'
                     })
                 },
@@ -321,7 +329,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiHand.stopDetection',
-                        default: '手の検出を止める',
+                        default: '手をみつけるのをやめる',
                         description: 'stop detecting hands'
                     })
                 },
@@ -330,7 +338,7 @@ class ExtensionBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'aiHand.setLandmarksVisible',
-                        default: '検出した点を [MODE]',
+                        default: 'みつけた点を [MODE]',
                         description: 'show or hide the detected landmarks on the stage'
                     }),
                     arguments: {
@@ -363,11 +371,23 @@ class ExtensionBlocks {
                     }
                 },
                 {
+                    opcode: 'whenGesture',
+                    blockType: BlockType.HAT,
+                    text: formatMessage({
+                        id: 'aiHand.whenGesture',
+                        default: '手の形が [GESTURE] のとき',
+                        description: 'runs when the hand comes to make a shape'
+                    }),
+                    arguments: {
+                        GESTURE: {type: ArgumentType.STRING, menu: 'gestureMenu', defaultValue: 'rock'}
+                    }
+                },
+                {
                     opcode: 'isGesture',
                     blockType: BlockType.BOOLEAN,
                     text: formatMessage({
                         id: 'aiHand.isGesture',
-                        default: '手が [GESTURE]',
+                        default: '手の形が [GESTURE]',
                         description: 'whether the hand makes a shape'
                     }),
                     arguments: {
@@ -667,6 +687,16 @@ class ExtensionBlocks {
 
     handPosition (args) {
         return this._coordinate(this._detection(), args.PART, args.AXIS);
+    }
+
+    /**
+     * Hat block. The runtime starts its script when the answer turns from
+     * false to true (hats of extensions are edge-activated by default).
+     * @param {object} args - the block arguments.
+     * @returns {boolean} - whether the hand makes the chosen shape now.
+     */
+    whenGesture (args) {
+        return this.isGesture(args);
     }
 
     /**
