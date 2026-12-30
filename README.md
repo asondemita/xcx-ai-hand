@@ -1,5 +1,7 @@
 # AIカメラ（手）
 
+<img src="src/gui/lib/libraries/extensions/entry/entry-icon.svg" width="300" alt="AIカメラ（手） のアイコン">
+
 カメラにうつった **手** を見つけられる [Xcratch](https://xcratch.github.io/) の拡張機能です。
 Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を使って、指先や手首の場所をステージの座標で調べたり、グー・チョキ・パーなどの手の形を見分けたりできます。
 
@@ -35,24 +37,24 @@ Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を
 
 | ブロック | 説明 |
 |---|---|
-| <img src="images/blocks/videoToggle.png" width="180" alt="ビデオを [入] にする"> | 「入」／「切」／「左右反転」。「入」は鏡のようにうつります |
-| <img src="images/blocks/setVideoTransparency.png" width="211" alt="ビデオの透明度を [50] にする"> | 0 でくっきり、100 でとうめい |
+| <img src="images/blocks/videoToggle.png" width="180" style="max-width:none" alt="ビデオを [入] にする"> | 「入」／「切」／「左右反転」。「入」は鏡のようにうつります |
+| <img src="images/blocks/setVideoTransparency.png" width="211" style="max-width:none" alt="ビデオの透明度を [50] にする"> | 0 でくっきり、100 でとうめい |
 
 **検出**
 
 | ブロック | 説明 |
 |---|---|
-| <img src="images/blocks/startDetection.png" width="141" alt="手の検出を始める"> | はじめて使うときはモデルを取りよせるので、少し時間がかかります。ビデオが「切」のときは自動で「入」になります。検出を始めると、見つけた手の点と線がステージに重なって表示されます |
-| <img src="images/blocks/stopDetection.png" width="141" alt="手の検出を止める"> |  |
-| <img src="images/blocks/setLandmarksVisible.png" width="175" alt="検出した点を [隠す]"> | 「隠す」／「表示する」。手の点と線は最初から表示されています。じゃまなときは「隠す」で消せます |
-| <img src="images/blocks/isFound.png" width="149" alt="手がみつかった"> | 手が今うつっているかどうか。「もし」や「〜まで待つ」に入れて使います |
+| <img src="images/blocks/startDetection.png" width="141" style="max-width:none" alt="手の検出を始める"> | はじめて使うときはモデルを取りよせるので、少し時間がかかります。ビデオが「切」のときは自動で「入」になります。検出を始めると、見つけた手の点と線がステージに重なって表示されます |
+| <img src="images/blocks/stopDetection.png" width="141" style="max-width:none" alt="手の検出を止める"> |  |
+| <img src="images/blocks/setLandmarksVisible.png" width="175" style="max-width:none" alt="検出した点を [隠す]"> | 「隠す」／「表示する」。手の点と線は最初から表示されています。じゃまなときは「隠す」で消せます |
+| <img src="images/blocks/isFound.png" width="149" style="max-width:none" alt="手がみつかった"> | 手が今うつっているかどうか。「もし」や「〜まで待つ」に入れて使います |
 
 **手**（手が 2 つうつっているときは、ステージの左にある手を調べます）
 
 | ブロック | 説明 |
 |---|---|
-| <img src="images/blocks/handPosition.png" width="239" alt="手の [人差し指] の [x座標]"> | 手の場所をステージの x座標・y座標で調べます。場所は 人差し指・親指・中指・薬指・小指・手首 から選べます。指は指先の場所です |
-| <img src="images/blocks/isGesture.png" width="150" alt="手が [グー]"> | 手の形が グー・チョキ・パー・指さし・親指を上げる・親指を下げる のどれかになっているかどうか。「もし」に入れて使います |
+| <img src="images/blocks/handPosition.png" width="239" style="max-width:none" alt="手の [人差し指] の [x座標]"> | 手の場所をステージの x座標・y座標で調べます。場所は 人差し指・親指・中指・薬指・小指・手首 から選べます。指は指先の場所です |
+| <img src="images/blocks/isGesture.png" width="150" style="max-width:none" alt="手が [グー]"> | 手の形が グー・チョキ・パー・指さし・親指を上げる・親指を下げる のどれかになっているかどうか。「もし」に入れて使います |
 
 ### おぼえておくこと
 
@@ -141,10 +143,12 @@ npm run bundle-assets   # WASM をコピーし、モデルがあることを確�
 
 `images/` にあるブロックの画像は `npm run capture-blocks` で作っています（Google Chrome が必要です）。ヘッドレスの Chrome で Xcratch のエディタを開き、手元の `dist/` と `projects/` を読みこませて、ブロックを 1 つずつ切り出します。ブロックの名前やサンプルプログラムを変えたときは、`npm run build` のあとに作り直して、README の `<img>` も出力された行に合わせて直してください。
 
+`images/ogp.png` は、ページを共有したときに出る画像（og:image）です。拡張機能のアイコン（`entry-icon.svg`）を 1200×744 の PNG にしたもので、`_config.yml` で指定しています。アイコンを変えたときは、この PNG も作り直してください。
+
 ### バージョンアップと公開
 
 `npm version patch`（または `minor` / `major`）でバージョンを上げると、ビルド・`dist/{バージョン}/` の作成・`dist/versions.json` の更新・コミット・タグ付けが自動で行われます。
-そのあとタグ（`vX.Y.Z`）を push すると、GitHub Actions が `dist/`・`projects/`・`images/`・`README.md` を GitHub Pages に公開します。
+そのあとタグ（`vX.Y.Z`）を push すると、GitHub Actions が `dist/`・`projects/`・`images/`・`README.md`・拡張機能のアイコン（`entry-icon.svg`）を GitHub Pages に公開します。
 
 ```sh
 git push origin main

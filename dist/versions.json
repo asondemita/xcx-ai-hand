@@ -2,6 +2,11 @@
   "extensionId": "aiHand",
   "versions": [
     {
+      "version": "0.1.2",
+      "buildDate": "2026-12-30T03:02:10.391Z",
+      "module": "0.1.2/aiHand.mjs"
+    },
+    {
       "version": "0.1.1",
       "buildDate": "2026-12-30T01:06:36.770Z",
       "module": "0.1.1/aiHand.mjs"
@@ -12,5 +17,5 @@
       "module": "0.1.0/aiHand.mjs"
     }
   ],
-  "latest": "0.1.1"
+  "latest": "0.1.2"
 }
