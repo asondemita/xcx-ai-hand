@@ -17,21 +17,21 @@
     {
       "opcode": "startDetection",
       "file": "images/blocks/startDetection.png",
-      "alt": "手の検出を始める",
-      "width": 141,
+      "alt": "手をみつけはじめる",
+      "width": 152,
       "height": 49
     },
     {
       "opcode": "stopDetection",
       "file": "images/blocks/stopDetection.png",
-      "alt": "手の検出を止める",
-      "width": 141,
+      "alt": "手をみつけるのをやめる",
+      "width": 173,
       "height": 49
     },
     {
       "opcode": "setLandmarksVisible",
       "file": "images/blocks/setLandmarksVisible.png",
-      "alt": "検出した点を [隠す]",
+      "alt": "みつけた点を [隠す]",
       "width": 175,
       "height": 49
     },
@@ -50,16 +50,23 @@
       "height": 38
     },
     {
+      "opcode": "whenGesture",
+      "file": "images/blocks/whenGesture.png",
+      "alt": "手の形が [グー] のとき",
+      "width": 190,
+      "height": 54
+    },
+    {
       "opcode": "isGesture",
       "file": "images/blocks/isGesture.png",
-      "alt": "手が [グー]",
-      "width": 150,
+      "alt": "手の形が [グー]",
+      "width": 171,
       "height": 38
     }
   ],
   "sample": {
     "file": "images/sample.png",
-    "alt": "🏁 が押されたとき / 手の検出を始める / ずっと { もし ＜手がみつかった＞ なら { 表示する / x座標を (手の [人差し指] の [x座標])、y座標を (手の [人差し指] の [y座標]) にする } でなければ { 隠す } }",
+    "alt": "🏁 が押されたとき / 手をみつけはじめる / ずっと { もし ＜手がみつかった＞ なら { 表示する / x座標を (手の [人差し指] の [x座標])、y座標を (手の [人差し指] の [y座標]) にする } でなければ { 隠す } }",
     "width": 645,
     "height": 324
   }
