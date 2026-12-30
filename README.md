@@ -8,15 +8,18 @@ Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を
 ## 使い方（Xcratch への入れ方）
 
 1. [Xcratch エディタ](https://xcratch.github.io/editor) を開く
-2. 左下の「拡張機能を追加」ボタンを押す
-3. 「Extension Loader」を選ぶ
-4. 入力欄に、次の URL を貼り付ける
+2. 「新しいプロジェクト」をクリックする
+3. 左下の「拡張機能を追加」ボタンを押す
+4. 「拡張機能を読み込む」を選ぶ
+5. 入力欄に、次の URL を貼り付ける
 
    ```
    https://asondemita.github.io/xcx-ai-hand/dist/aiHand.mjs
    ```
 
-5. 「OK」を押すと、「AIカメラ（手）」のブロックが使えるようになります
+   <input type="button" value="URL をコピー" onclick="navigator.clipboard.writeText('https://asondemita.github.io/xcx-ai-hand/dist/aiHand.mjs');this.value='コピーしました'">
+
+6. 「OK」を押すと、「AIカメラ（手）」のブロックが使えるようになります
 
 カメラを使うので、ブラウザが「カメラの使用を許可しますか？」と聞いてきたら「許可」を選んでください。
 
@@ -29,18 +32,27 @@ Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を
 ## できること（ブロック一覧）
 
 **ビデオ**
-- **ビデオを ( ) にする**（「入」／「切」／「左右反転」。「入」は鏡のようにうつります）
-- **ビデオの透明度を ( ) にする**（0 でくっきり、100 でとうめい）
+
+| ブロック | 説明 |
+|---|---|
+| <img src="images/blocks/videoToggle.png" width="180" alt="ビデオを [入] にする"> | 「入」／「切」／「左右反転」。「入」は鏡のようにうつります |
+| <img src="images/blocks/setVideoTransparency.png" width="211" alt="ビデオの透明度を [50] にする"> | 0 でくっきり、100 でとうめい |
 
 **検出**
-- **手の検出を始める**（はじめて使うときはモデルを取りよせるので、少し時間がかかります。ビデオが「切」のときは自動で「入」になります。検出を始めると、見つけた手の点と線がステージに重なって表示されます）
-- **手の検出を止める**
-- **検出した点を ( )**（「隠す」／「表示する」。手の点と線は最初から表示されています。じゃまなときは「隠す」で消せます）
-- **手がみつかった**（手が今うつっているかどうか。「もし」や「〜まで待つ」に入れて使います）
+
+| ブロック | 説明 |
+|---|---|
+| <img src="images/blocks/startDetection.png" width="141" alt="手の検出を始める"> | はじめて使うときはモデルを取りよせるので、少し時間がかかります。ビデオが「切」のときは自動で「入」になります。検出を始めると、見つけた手の点と線がステージに重なって表示されます |
+| <img src="images/blocks/stopDetection.png" width="141" alt="手の検出を止める"> |  |
+| <img src="images/blocks/setLandmarksVisible.png" width="175" alt="検出した点を [隠す]"> | 「隠す」／「表示する」。手の点と線は最初から表示されています。じゃまなときは「隠す」で消せます |
+| <img src="images/blocks/isFound.png" width="149" alt="手がみつかった"> | 手が今うつっているかどうか。「もし」や「〜まで待つ」に入れて使います |
 
 **手**（手が 2 つうつっているときは、ステージの左にある手を調べます）
-- **手の ( ) の ( )**（手の場所をステージの x座標・y座標で調べます。場所は 人差し指・親指・中指・薬指・小指・手首 から選べます。指は指先の場所です）
-- **手が ( )**（手の形が グー・チョキ・パー・指さし・親指を上げる・親指を下げる のどれかになっているかどうか。「もし」に入れて使います）
+
+| ブロック | 説明 |
+|---|---|
+| <img src="images/blocks/handPosition.png" width="239" alt="手の [人差し指] の [x座標]"> | 手の場所をステージの x座標・y座標で調べます。場所は 人差し指・親指・中指・薬指・小指・手首 から選べます。指は指先の場所です |
+| <img src="images/blocks/isGesture.png" width="150" alt="手が [グー]"> | 手の形が グー・チョキ・パー・指さし・親指を上げる・親指を下げる のどれかになっているかどうか。「もし」に入れて使います |
 
 ### おぼえておくこと
 
@@ -55,16 +67,7 @@ Google の [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide) を
 手の検出を始めて、スプライト（ボール）を人差し指の先に動かしつづけます。手が見つからない間は、スプライトを隠します。
 手の点と線は最初から表示されるので、表示のためのブロックは入れていません。
 
-```
-🏁 が押されたとき
-手の検出を始める
-ずっと
-  もし <手がみつかった> なら
-    表示する
-    x座標を (手の [人差し指] の [x座標])、y座標を (手の [人差し指] の [y座標]) にする
-  でなければ
-    隠す
-```
+<img src="images/sample.png" width="645" alt="🏁 が押されたとき / 手の検出を始める / ずっと { もし ＜手がみつかった＞ なら { 表示する / x座標を (手の [人差し指] の [x座標])、y座標を (手の [人差し指] の [y座標]) にする } でなければ { 隠す } }">
 
 - [このサンプルを Xcratch で開く](https://xcratch.github.io/editor/#https://asondemita.github.io/xcx-ai-hand/projects/hand-tracking.sb3)（拡張機能も一緒に読みこまれます。🏁 を押して、カメラを許可してください）
 - ファイルは [projects/hand-tracking.sb3](projects/hand-tracking.sb3) です。
@@ -134,10 +137,14 @@ npm run bundle-assets   # WASM をコピーし、モデルがあることを確�
 
 `projects/hand-tracking.sb3` は `python3 scripts/make-sample-project.py` で作っています。ブロックの名前を変えたときは作り直してください（サンプルが今のブロックだけを使っているかは、テストで確かめています）。
 
+### ブロックの画像を作り直すとき
+
+`images/` にあるブロックの画像は `npm run capture-blocks` で作っています（Google Chrome が必要です）。ヘッドレスの Chrome で Xcratch のエディタを開き、手元の `dist/` と `projects/` を読みこませて、ブロックを 1 つずつ切り出します。ブロックの名前やサンプルプログラムを変えたときは、`npm run build` のあとに作り直して、README の `<img>` も出力された行に合わせて直してください。
+
 ### バージョンアップと公開
 
 `npm version patch`（または `minor` / `major`）でバージョンを上げると、ビルド・`dist/{バージョン}/` の作成・`dist/versions.json` の更新・コミット・タグ付けが自動で行われます。
-そのあとタグ（`vX.Y.Z`）を push すると、GitHub Actions が `dist/`・`projects/`・`README.md` を GitHub Pages に公開します。
+そのあとタグ（`vX.Y.Z`）を push すると、GitHub Actions が `dist/`・`projects/`・`images/`・`README.md` を GitHub Pages に公開します。
 
 ```sh
 git push origin main

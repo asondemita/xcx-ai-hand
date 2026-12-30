@@ -1,0 +1,66 @@
+{
+  "blocks": [
+    {
+      "opcode": "videoToggle",
+      "file": "images/blocks/videoToggle.png",
+      "alt": "ビデオを [入] にする",
+      "width": 180,
+      "height": 49
+    },
+    {
+      "opcode": "setVideoTransparency",
+      "file": "images/blocks/setVideoTransparency.png",
+      "alt": "ビデオの透明度を [50] にする",
+      "width": 211,
+      "height": 49
+    },
+    {
+      "opcode": "startDetection",
+      "file": "images/blocks/startDetection.png",
+      "alt": "手の検出を始める",
+      "width": 141,
+      "height": 49
+    },
+    {
+      "opcode": "stopDetection",
+      "file": "images/blocks/stopDetection.png",
+      "alt": "手の検出を止める",
+      "width": 141,
+      "height": 49
+    },
+    {
+      "opcode": "setLandmarksVisible",
+      "file": "images/blocks/setLandmarksVisible.png",
+      "alt": "検出した点を [隠す]",
+      "width": 175,
+      "height": 49
+    },
+    {
+      "opcode": "isFound",
+      "file": "images/blocks/isFound.png",
+      "alt": "手がみつかった",
+      "width": 149,
+      "height": 38
+    },
+    {
+      "opcode": "handPosition",
+      "file": "images/blocks/handPosition.png",
+      "alt": "手の [人差し指] の [x座標]",
+      "width": 239,
+      "height": 38
+    },
+    {
+      "opcode": "isGesture",
+      "file": "images/blocks/isGesture.png",
+      "alt": "手が [グー]",
+      "width": 150,
+      "height": 38
+    }
+  ],
+  "sample": {
+    "file": "images/sample.png",
+    "alt": "🏁 が押されたとき / 手の検出を始める / ずっと { もし ＜手がみつかった＞ なら { 表示する / x座標を (手の [人差し指] の [x座標])、y座標を (手の [人差し指] の [y座標]) にする } でなければ { 隠す } }",
+    "width": 645,
+    "height": 324
+  }
+}
